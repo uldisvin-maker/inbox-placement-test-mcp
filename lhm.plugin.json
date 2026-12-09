@@ -1,0 +1,273 @@
+{
+  "identifier": "uldisvin-maker-inbox-placement-test-mcp",
+  "name": "Inbox Placement Test",
+  "version": "1.0.0",
+  "description": "Email deliverability for AI assistants: start a live inbox placement test (real folder at Gmail and Outlook), read the report with SPF, DKIM, DMARC, blocklists and fixes, explain headers and SMTP bounces, check templates, sender domains and address lists. Remote server, OAuth sign-in, free account.",
+  "author": "uldisvin-maker",
+  "authorUrl": "https://github.com/uldisvin-maker",
+  "cloudEndpoint": "https://app.inbox-placement-test.com/api/client/mcp",
+  "homepage": "https://inbox-placement-test.com/docs/api/",
+  "icon": "https://raw.githubusercontent.com/uldisvin-maker/inbox-placement-test-mcp/main/logo.png",
+  "tags": [
+    "email",
+    "deliverability",
+    "spf",
+    "dkim",
+    "dmarc",
+    "spam",
+    "inbox-placement"
+  ],
+  "tools": [
+    {
+      "name": "start_test",
+      "title": "Start a deliverability test",
+      "description": "Start a deliverability test. Gives an address and a code: the user sends their real email there with the code in the subject. provider: \"gmail\" or \"outlook\" to see the real folder at that provider (Primary, Promotions, Spam / Inbox, Junk), empty for our own mailbox with the full spam report.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "",
+              "gmail",
+              "outlook"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Start a deliverability test",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_test",
+      "title": "Get a test report",
+      "description": "The result of a test: where it landed, the provider's own verdict, score, and fix_first - the problems in the order to fix them, biggest impact first. state \"waiting\" means the email has not arrived yet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a test report",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "list_tests",
+      "title": "List recent tests",
+      "description": "The latest tests of this account with where each landed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List recent tests",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "check_domain",
+      "title": "Check a sending domain",
+      "description": "DNS check of a sending domain: SPF, DKIM keys, DMARC, MX, MTA-STS, TLS reporting, BIMI, blocklists, age. Give dkim_selectors if you know them (from the s= of a DKIM-Signature).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "dkim_selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check a sending domain",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "audit_message",
+      "title": "Audit a received message",
+      "description": "Why did this email go to spam or not arrive? Give the full original message or at least its headers (Gmail: Show original; Outlook: View message source). place: where it landed if known (inbox, spam, promotions, missing, unknown).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Audit a received message",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "explain_headers",
+      "title": "Explain email headers",
+      "description": "Read the headers of an email: the route it took, delays, SPF/DKIM/DMARC as recorded, and what stands out.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Explain email headers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "explain_smtp_error",
+      "title": "Explain an SMTP error or bounce",
+      "description": "Explain a bounce or an SMTP error text: what it means and what to do.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Explain an SMTP error or bounce",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "check_template",
+      "title": "Check an email template",
+      "description": "Check the HTML of an email before sending: size, images, links and link domains, unsubscribe, risky markup.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "sender": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "html"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check an email template",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "verify_emails",
+      "title": "Verify email addresses",
+      "description": "Check addresses before sending: syntax, domain mail servers, disposable and role addresses.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "emails"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Verify email addresses",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "account_status",
+      "title": "Account limits",
+      "description": "This account's free limits and what is left.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Account limits",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ],
+  "prompts": [],
+  "resources": []
+}
